@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leyla Store | ليلى ستور</title>
+  <meta name="description" content="Leyla Store - Beauty, Cosmetics & Personal Care">
+  <link rel="icon" href="/favicon.png" type="image/png" sizes="512x512">
+  <link rel="apple-touch-icon" href="/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=51">
+  <link rel="stylesheet" href="mobile-fix.css?v=51">
+  <meta property="og:title" content="Leyla Store | ليلى ستور">
+  <meta property="og:description" content="Leyla Store - Beauty, Cosmetics & Personal Care">
+  <meta property="og:image" content="https://laylastoore.com/favicon.png">
+  <meta property="og:type" content="website">
+</head>
+<body>
+
+<!-- =====================================================================
+     فهرس الأقسام:
+     قسم A : واجهة المتجر (storeRoot)
+        A1 الهيدر | A2 القائمة الجانبية | A3 البحث | A4 الصفحات
+        (الرئيسية / المتجر / المنتج / السلة / الحساب / إتمام الطلب / الشكر / طلباتي / معلومات / 404)
+        A5 فلاتر ومودالات | A6 الفوتر
+     قسم B : لوحة الإدارة (adminRoot) — تظهر للمالكة فقط
+     قسم C : Toast + ربط ملف script.js
+     ===================================================================== -->
+
+<!-- =====================================================================
+     =================== قسم A: واجهة المتجر =============================
+     ===================================================================== -->
+<div id="storeRoot">
+
+  <!-- ===================== A1: الهيدر ===================== -->
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <button class="icon-btn" id="menuBtn" aria-label="Menu">☰</button>
+      <button class="icon-btn" id="searchBtn" aria-label="Search">🔍</button>
+
+      <a href="#/" class="logo" data-link aria-label="Leyla Store">
+        <img src="logo.png" alt="Leyla Store" class="logo-img">
+      </a>
+
+      <a href="#/cart" class="icon-btn cart-btn" data-link aria-label="Cart">
+        🛒<span class="badge-count" id="cartCount">0</span>
+      </a>
+      <a href="#/orders" class="icon-btn" data-link aria-label="My Orders">📦</a>
+      <a href="#/auth" class="icon-btn profile-btn" id="profileBtn" data-link aria-label="Login">👤</a>
+    </div>
+    <nav class="top-cat-bar" aria-label="Main navigation">
+      <ul class="top-cat-list" id="topCatBar"></ul>
+    </nav>
+  </header>
+
+  <!-- ===================== A2: القائمة الجانبية ===================== -->
+  <div class="overlay" id="overlay"></div>
+  <aside class="side-menu" id="sideMenu" aria-hidden="true">
+    <div class="side-head">
+      <img src="logo.png" alt="Leyla Store" class="side-logo">
+      <button class="icon-btn" id="closeMenu" aria-label="Close">✕</button>
+    </div>
+
+    <nav class="side-body">
+      <h4 class="side-title" data-i18n="navigation">Navigation</h4>
+      <ul class="side-list">
+        <li><a href="#/" data-link data-i18n="home">Home</a></li>
+        <li id="signInLink"><a href="#/auth" data-link data-i18n="signIn">Sign In</a></li>
+      </ul>
+
+      <h4 class="side-title" data-i18n="categories">Categories</h4>
+      <ul class="side-list" id="sideCategories"></ul>
+
+      <h4 class="side-title" data-i18n="account">Account</h4>
+      <ul class="side-list">
+        <li><a href="#/account" data-link data-i18n="myAccount">My Account</a></li>
+        <li><a href="#/cart" data-link><span data-i18n="cart">Cart</span> <span class="badge-count inline" id="cartCountSide">0</span></a></li>
+        <li><a href="#/orders" data-link data-i18n="myOrders">My Orders</a></li>
+      </ul>
+
+      <h4 class="side-title" data-i18n="language">Language</h4>
+      <div class="lang-switch">
+        <button class="chip" data-lang="en">English</button>
+        <button class="chip" data-lang="ar">العربية</button>
+      </div>
+
+      <h4 class="side-title" data-i18n="mode">Light/Dark Mode</h4>
+      <button class="theme-toggle" id="themeToggleSide" aria-label="Toggle theme">
+        <span class="knob"></span>
+      </button>
+    </nav>
+  </aside>
+
+  <!-- ===================== A3: شاشة البحث ===================== -->
+  <div class="search-screen" id="searchScreen" aria-hidden="true">
+    <div class="search-top">
+      <div class="search-field">
+        <span>🔍</span>
+        <input type="text" id="searchInput" placeholder="Search for products" data-i18n-ph="searchPh" autocomplete="off">
+        <button class="clear-btn" id="searchClear" aria-label="Clear">✕</button>
+      </div>
+      <button class="text-btn" id="searchCancel" data-i18n="cancel">Cancel</button>
+    </div>
+
+    <div class="search-body">
+      <div id="searchDefault">
+        <h4 class="search-label">CATEGORIES</h4>
+        <div class="search-cats" id="searchCats"></div>
+        <a href="#/shop" data-link class="browse-all" data-i18n="browseAll">Browse all products</a>
+      </div>
+      <div id="searchResults" class="search-results" hidden></div>
+    </div>
+  </div>
+
+  <!-- ===================== A4: المحتوى (صفحات) ===================== -->
+  <main id="app">
+
+    <!-- ============ A4-1: الصفحة الرئيسية ============ -->
+    <section class="page" id="page-home">
+      <div class="hero">
+        <div class="hero-content">
+          <h1 data-i18n="heroTitle">Self-love Starts Here</h1>
+          <p data-i18n="heroText">Beauty. Care. Confidence you can feel.</p>
+          <a href="#/shop" data-link class="btn btn-primary" data-i18n="shopNow">Shop Now</a>
+        </div>
+      </div>
+
+      <section class="block">
+        <div class="block-head">
+          <h2 data-i18n="shopFavorite">Shop Your Favorite Corner 💕</h2>
+          <a href="#/shop" data-link class="link-pink" data-i18n="shopAll">Shop All</a>
+        </div>
+        <div class="slider-wrap">
+          <button class="slide-arrow prev" data-slider="catSlider" aria-label="Previous">‹</button>
+          <div class="slider cat-slider" id="catSlider"></div>
+          <button class="slide-arrow next" data-slider="catSlider" aria-label="Next">›</button>
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="block-head">
+          <h2 data-i18n="newArrivals">New Arrivals</h2>
+          <a href="#/shop?filter=new" data-link class="btn btn-outline btn-sm" data-i18n="viewMore">View More</a>
+        </div>
+        <div class="slider-wrap">
+          <button class="slide-arrow prev" data-slider="newSlider" aria-label="Previous">‹</button>
+          <div class="slider product-slider" id="newSlider"></div>
+          <button class="slide-arrow next" data-slider="newSlider" aria-label="Next">›</button>
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="block-head">
+          <h2 data-i18n="discounts">Discounts</h2>
+          <a href="#/shop?category=offers" data-link class="btn btn-outline btn-sm" data-i18n="viewMore">View More</a>
+        </div>
+        <div class="slider-wrap">
+          <button class="slide-arrow prev" data-slider="discountSlider" aria-label="Previous">‹</button>
+          <div class="slider product-slider" id="discountSlider"></div>
+          <button class="slide-arrow next" data-slider="discountSlider" aria-label="Next">›</button>
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="block-head">
+          <h2 data-i18n="bestSellers">Best Sellers</h2>
+          <a href="#/shop?filter=best" data-link class="btn btn-outline btn-sm" data-i18n="viewMore">View More</a>
+        </div>
+        <div class="slider-wrap">
+          <button class="slide-arrow prev" data-slider="bestSlider" aria-label="Previous">‹</button>
+          <div class="slider product-slider" id="bestSlider"></div>
+          <button class="slide-arrow next" data-slider="bestSlider" aria-label="Next">›</button>
+        </div>
+      </section>
+
+      <div id="categorySections"></div>
+
+      <section class="block reviews-block">
+        <div class="block-head center">
+          <h2 data-i18n="reviewsTitle">What Our Customers Say</h2>
+        </div>
+        <div class="slider-wrap">
+          <button class="slide-arrow prev" data-slider="reviewsSlider" aria-label="Previous">‹</button>
+          <div class="slider reviews-slider" id="reviewsSlider"></div>
+          <button class="slide-arrow next" data-slider="reviewsSlider" aria-label="Next">›</button>
+        </div>
+      </section>
+
+      <section class="block">
+        <form class="review-form card" id="reviewForm" novalidate>
+          <h3 data-i18n="shareExp">Share Your Experience</h3>
+
+          <label class="field">
+            <span><span data-i18n="name">Name</span> <b class="req">*</b></span>
+            <input type="text" id="rvName" required>
+          </label>
+
+          <label class="field">
+            <span><span data-i18n="phone">Phone Number</span> <b class="req">*</b> <small data-i18n="phoneHidden">(will not be displayed)</small></span>
+            <input type="tel" id="rvPhone" required inputmode="tel">
+          </label>
+
+          <div class="field">
+            <span data-i18n="rating">Rating</span>
+            <div class="star-input" id="starInput" role="radiogroup">
+              <button type="button" data-v="1">★</button>
+              <button type="button" data-v="2">★</button>
+              <button type="button" data-v="3">★</button>
+              <button type="button" data-v="4">★</button>
+              <button type="button" data-v="5">★</button>
+            </div>
+          </div>
+
+          <label class="field">
+            <span><span data-i18n="review">Review</span> <small data-i18n="optional">(optional)</small></span>
+            <textarea id="rvText" maxlength="500" rows="4"></textarea>
+            <small class="char-count"><span id="rvCount">0</span>/500</small>
+          </label>
+
+          <div class="field" id="rvPhotosField">
+            <span data-i18n="photos">Photos (up to 3 — PNG, JPG, WebP — max 1MB each)</span>
+            <label class="upload-box">
+              <input type="file" id="rvPhotos" accept="image/*" multiple hidden>
+              <span>📷 <span data-i18n="addPhotos">Add photos</span></span>
+            </label>
+            <div class="photo-previews" id="rvPreviews"></div>
+          </div>
+          <p class="form-error" id="rvError" hidden></p>
+          <button type="submit" class="btn btn-primary btn-block" data-i18n="submitReview">Share Review</button>
+        </form>
+      </section>
+    </section>
+
+    <!-- ============ A4-2: المتجر / الأقسام ============ -->
+    <section class="page" id="page-shop" hidden>
+      <nav class="breadcrumb" id="shopBreadcrumb">
+        <a href="#/" data-link data-i18n="home">Home</a> ‹
+        <a href="#/shop" data-link data-i18n="shop">Shop</a>
+        <span id="shopCrumbCat"></span>
+      </nav>
+
+      <div class="shop-toolbar">
+        <div class="shop-count" id="shopCount">Showing 20 of 52 • Page size 20</div>
+        <div class="toolbar-actions">
+          <button class="btn btn-outline btn-sm" id="filtersBtn">
+            ⚙ <span data-i18n="filters">Filters</span>
+            <span class="badge-count inline" id="filtersCount" hidden>0</span>
+          </button>
+          <div class="view-toggle" role="group" aria-label="طريقة عرض المنتجات">
+            <button type="button" class="icon-btn" id="view1" data-cols="1" aria-label="منتج واحد في الصف" title="منتج واحد في الصف"><svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true"><rect x="3" y="2" width="14" height="16" rx="2"/></svg></button>
+            <button type="button" class="icon-btn active" id="view2" data-cols="2" aria-label="منتجين في الصف" title="2 × 2"><svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true"><rect x="2" y="2" width="7" height="7" rx="1.5"/><rect x="11" y="2" width="7" height="7" rx="1.5"/><rect x="2" y="11" width="7" height="7" rx="1.5"/><rect x="11" y="11" width="7" height="7" rx="1.5"/></svg></button>
+            <button type="button" class="icon-btn" id="view3" data-cols="3" aria-label="3 منتجات في الصف" title="3 × 2"><svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true"><rect x="1.5" y="2" width="4.6" height="7" rx="1"/><rect x="7.7" y="2" width="4.6" height="7" rx="1"/><rect x="13.9" y="2" width="4.6" height="7" rx="1"/><rect x="1.5" y="11" width="4.6" height="7" rx="1"/><rect x="7.7" y="11" width="4.6" height="7" rx="1"/><rect x="13.9" y="11" width="4.6" height="7" rx="1"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="product-grid cols-2" id="shopGrid"></div>
+      <div class="load-more-wrap">
+        <button class="btn btn-outline" id="loadMoreBtn" data-i18n="loadMore">Load more</button>
+      </div>
+    </section>
+
+    <!-- ============ A4-3: صفحة المنتج ============ -->
+    <section class="page" id="page-product" hidden>
+      <nav class="breadcrumb" id="productBreadcrumb"></nav>
+
+      <div class="product-layout">
+        <div class="gallery">
+          <div class="gallery-main"><img id="galleryMain" src="" alt=""></div>
+          <div class="gallery-thumbs" id="galleryThumbs"></div>
+        </div>
+
+        <div class="product-info">
+          <div class="product-actions-top">
+            <button class="icon-btn" id="favBtn" aria-label="Favorite">🤍</button>
+            <button class="icon-btn" id="shareBtn" aria-label="Share">🔗</button>
+          </div>
+
+          <h1 id="pName" class="p-name"></h1>
+          <a id="pCategory" class="link-pink" href="#/shop" data-link></a>
+          <div class="p-sku">SKU: <span id="pSku"></span></div>
+
+          <div class="p-price">
+            <span id="pPrice" class="price"></span>
+            <span id="pOldPrice" class="old-price" hidden></span>
+            <span id="pBadge" class="badge" hidden></span>
+          </div>
+
+          <div class="stock" id="pStock">In stock, ready to ship</div>
+          <div class="stock-left" id="pStockLeft" hidden></div>
+
+          <div id="pOptions" class="options" hidden></div>
+
+          <div class="buy-box card">
+            <div class="buy-total"><span data-i18n="total">Total</span>: <strong id="pTotal"></strong></div>
+            <div class="qty">
+              <button type="button" id="qtyMinus" aria-label="Decrease">−</button>
+              <span id="qtyVal">1</span>
+              <button type="button" id="qtyPlus" aria-label="Increase">+</button>
+            </div>
+            <button class="btn btn-primary btn-block" id="addToCartBtn">ADD TO CART</button>
+          </div>
+
+          <details class="accordion" open>
+            <summary>DESCRIPTION</summary>
+            <div class="accordion-body" id="pDescription"></div>
+          </details>
+
+          <details class="accordion">
+            <summary>SHIPPING POLICY</summary>
+            <div class="accordion-body">
+              <ul class="policy-list">
+                <li><b data-i18n="spDelivery">Standard delivery:</b> <span data-i18n="spDeliveryTxt">3 to 7 business days.</span></li>
+                <li><b data-i18n="spFees">Fees:</b> <span data-i18n="spFeesTxt">Shipping fees may increase with product size.</span></li>
+                <li><b data-i18n="spPack">Packaging:</b> <span data-i18n="spPackTxt">Every order is carefully packed to arrive safely.</span></li>
+                <li><b data-i18n="spReq">Delivery requirements:</b> <span data-i18n="spReqTxt">Please provide an accurate address and an active phone number.</span></li>
+                <li><b data-i18n="spCancel">Cancellation:</b> <span data-i18n="spCancelTxt"></span></li>
+                <li><b data-i18n="spReturn">Returns &amp; Exchanges:</b> <span data-i18n="spReturnTxt"></span></li>
+              </ul>
+            </div>
+          </details>
+
+          <a id="pWa" class="btn btn-outline btn-block" href="#" target="_blank" rel="noopener" data-i18n="productIssueWa">Problem with a product? WhatsApp us only</a>
+        </div>
+      </div>
+
+      <div class="sticky-buy" id="stickyBuy" hidden>
+        <div class="sticky-info">
+          <strong id="stickyName"></strong>
+          <span id="stickyPrice"></span>
+        </div>
+        <button class="btn btn-primary" id="stickyAddBtn">ADD TO CART</button>
+      </div>
+
+      <section class="block">
+        <div class="block-head">
+          <h2>YOU MAY ALSO LIKE</h2>
+          <a href="#/shop" data-link class="btn btn-outline btn-sm">VIEW MORE</a>
+        </div>
+        <div class="slider-wrap">
+          <button class="slide-arrow prev" data-slider="relatedSlider" aria-label="Previous">‹</button>
+          <div class="slider product-slider" id="relatedSlider"></div>
+          <button class="slide-arrow next" data-slider="relatedSlider" aria-label="Next">›</button>
+        </div>
+      </section>
+    </section>
+
+    <!-- ============ A4-4: السلة ============ -->
+    <section class="page" id="page-cart" hidden>
+      <div class="page-head">
+        <h1><span data-i18n="yourCart">Your Cart</span> <small id="cartItemsCount">(0)</small></h1>
+        <div class="dropdown">
+          <button class="btn btn-outline btn-sm" id="cartActionsBtn" data-i18n="cartActions">Cart Actions</button>
+          <div class="dropdown-menu" id="cartActionsMenu" hidden>
+            <button id="shareCartBtn" data-i18n="shareCart">Share Cart</button>
+            <button id="exportCartBtn" data-i18n="exportCart">Export Cart</button>
+            <button id="importCartBtn2" data-i18n="importCart">Import Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="empty-state" id="cartEmpty">
+        <div class="empty-icon">🛒</div>
+        <p data-i18n="cartEmpty">Your cart is empty</p>
+        <a href="#/shop" data-link class="btn btn-primary" data-i18n="continueShopping">Continue Shopping</a>
+        <button class="btn btn-outline" id="importCartBtn" data-i18n="importCart">Import Cart</button>
+      </div>
+
+      <div class="cart-layout" id="cartFull" hidden>
+        <div class="cart-items" id="cartItems"></div>
+        <aside class="cart-summary card">
+          <h3 data-i18n="orderSummary">Order Summary</h3>
+          <div class="sum-row"><span data-i18n="subtotal">Subtotal</span><strong id="cartSubtotal">0</strong></div>
+          <p class="muted" data-i18n="shippingAtCheckout">Shipping is paid to the courier on delivery.</p>
+          <a href="#/checkout" data-link class="btn btn-primary btn-block" data-i18n="checkout">Checkout</a>
+          <a href="#/shop" data-link class="btn btn-outline btn-block" data-i18n="continueShopping">Continue Shopping</a>
+        </aside>
+      </div>
+      <input type="file" id="importCartFile" accept=".json,application/json" hidden>
+    </section>
+
+    <!-- ============ A4-5: تسجيل الدخول / حساب جديد ============ -->
+    <section class="page" id="page-auth" hidden>
+      <div class="auth-card card">
+        <div class="tabs">
+          <button class="tab active" data-tab="signin" data-i18n="signInTab">Sign in</button>
+          <button class="tab" data-tab="signup" data-i18n="signUpTab">Sign up</button>
+        </div>
+
+        <button class="btn btn-google btn-block" id="googleBtn">
+          <span class="g-logo">G</span> <span data-i18n="continueGoogle">Continue with Google</span>
+        </button>
+        <div class="divider"><span data-i18n="or">or</span></div>
+
+        <form id="signinForm" class="auth-form" novalidate>
+          <label class="field">
+            <span data-i18n="email">Email</span>
+            <input type="email" id="siEmail" required autocomplete="email">
+          </label>
+          <label class="field">
+            <span data-i18n="password">Password</span>
+            <div class="pass-wrap">
+              <input type="password" id="siPass" required autocomplete="current-password">
+              <button type="button" class="eye" data-eye="siPass" aria-label="Show password">👁</button>
+            </div>
+          </label>
+          <a href="#" class="link-pink small" id="forgotLink" data-i18n="forgot">Forgot password?</a>
+          <p class="form-error" id="siError" hidden></p>
+          <button type="submit" class="btn btn-primary btn-block" data-i18n="signInBtn">Sign in</button>
+        </form>
+
+        <form id="signupForm" class="auth-form" hidden novalidate>
+          <label class="field">
+            <span data-i18n="name">Name</span>
+            <input type="text" id="suName" required autocomplete="name">
+          </label>
+          <label class="field">
+            <span data-i18n="email">Email</span>
+            <input type="email" id="suEmail" required autocomplete="email">
+          </label>
+          <label class="field">
+            <span data-i18n="phone">Phone Number</span>
+            <input type="tel" id="suPhone" required autocomplete="tel">
+          </label>
+          <label class="field">
+            <span data-i18n="password">Password</span>
+            <div class="pass-wrap">
+              <input type="password" id="suPass" required autocomplete="new-password">
+              <button type="button" class="eye" data-eye="suPass" aria-label="Show password">👁</button>
+            </div>
+          </label>
+          <p class="form-error" id="suError" hidden></p>
+          <button type="submit" class="btn btn-primary btn-block" data-i18n="signUpBtn">Create account</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============ A4-6: حسابي ============ -->
+    <section class="page" id="page-account" hidden>
+      <div class="page-head"><h1 data-i18n="myAccount">My Account</h1></div>
+
+      <div class="card account-card" id="accountBox">
+        <div class="acc-head">
+          <div class="acc-avatar" id="accAvatar">?</div>
+          <div class="acc-who">
+            <strong id="accName">-</strong>
+            <span class="muted small" id="accEmail">-</span>
+            <span class="muted small" id="accPhone"></span>
+          </div>
+        </div>
+        <button class="btn btn-outline" id="signOutBtn" data-i18n="signOut">Sign out</button>
+      </div>
+
+      <div class="card acc-section">
+        <h2 data-ar="بياناتي" data-en="My details">My details</h2>
+        <form id="accProfileForm" novalidate hidden>
+          <div class="form-grid">
+            <div class="field"><label for="acName" data-ar="الاسم" data-en="Name">Name</label><input id="acName" type="text" maxlength="80" autocomplete="name"></div>
+            <div class="field"><label for="acPhone" data-ar="رقم الهاتف" data-en="Phone Number">Phone Number</label><input id="acPhone" type="tel" inputmode="tel" autocomplete="tel"></div>
+          </div>
+          <p class="form-error" id="acProfileErr" hidden></p>
+          <p class="acc-ok" id="acProfileMsg" hidden></p>
+          <button class="btn btn-primary btn-sm" type="submit" data-ar="حفظ البيانات" data-en="Save details">Save details</button>
+        </form>
+      </div>
+
+      <div class="card acc-section" id="accAddrCard" hidden>
+        <h2 data-ar="عنوان التوصيل المحفوظ" data-en="Saved delivery address">Saved delivery address</h2>
+        <p class="muted small" data-ar="البيانات دي بتتحط لوحدها في صفحة إتمام الطلب." data-en="These details are filled in automatically at checkout.">These details are filled in automatically at checkout.</p>
+        <form id="accAddrForm" novalidate>
+          <div class="form-grid">
+            <div class="field"><label for="adName" data-ar="اسم المستلمة" data-en="Recipient name">Recipient name</label><input id="adName" type="text" maxlength="80"></div>
+            <div class="field"><label for="adGov" data-ar="المحافظة" data-en="Governorate">Governorate</label><select id="adGov"></select></div>
+            <div class="field"><label for="adArea" data-ar="المنطقة / المدينة" data-en="Area / City">Area / City</label><input id="adArea" type="text" maxlength="80"></div>
+            <div class="field"><label for="adStreet" data-ar="الشارع" data-en="Street">Street</label><input id="adStreet" type="text" maxlength="120"></div>
+            <div class="field"><label for="adDistrict" data-ar="الحي" data-en="District">District</label><input id="adDistrict" type="text" maxlength="80"></div>
+            <div class="field"><label for="adBuilding" data-ar="رقم العمارة" data-en="Building">Building</label><input id="adBuilding" type="text" maxlength="30"></div>
+            <div class="field"><label for="adFloor" data-ar="الدور" data-en="Floor">Floor</label><input id="adFloor" type="text" maxlength="30"></div>
+            <div class="field"><label for="adApt" data-ar="الشقة" data-en="Apartment">Apartment</label><input id="adApt" type="text" maxlength="30"></div>
+            <div class="field"><label for="adPhone" data-ar="رقم الهاتف" data-en="Phone Number">Phone Number</label><input id="adPhone" type="tel" inputmode="tel"></div>
+            <div class="field"><label for="adPhone2" data-ar="رقم هاتف احتياطي" data-en="Second phone">Second phone</label><input id="adPhone2" type="tel" inputmode="tel"></div>
+            <div class="field"><label for="adWallet" data-ar="رقم المحفظة اللي بتحوّلي منها" data-en="Wallet you transfer from">Wallet you transfer from</label><input id="adWallet" type="tel" inputmode="tel"></div>
+          </div>
+          <p class="form-error" id="adErr" hidden></p>
+          <p class="acc-ok" id="adMsg" hidden></p>
+          <button class="btn btn-primary btn-sm" type="submit" data-ar="حفظ العنوان" data-en="Save address">Save address</button>
+        </form>
+      </div>
+
+      <div class="card acc-section">
+        <h2 data-ar="آرائي في آراء العملاء" data-en="My reviews">My reviews</h2>
+        <div id="accReviews"></div>
+        <a class="link-pink small" href="#/" data-link data-ar="اكتبي رأيك من الصفحة الرئيسية" data-en="Write a review from the home page">اكتبي رأيك من الصفحة الرئيسية</a>
+      </div>
+
+      <div class="card acc-section">
+        <div class="acc-orders-head">
+          <h2 data-ar="آخر طلباتي" data-en="Recent orders">Recent orders</h2>
+          <a class="link-pink small" href="#/orders" data-link data-ar="عرض كل الطلبات" data-en="View all orders">View all orders</a>
+        </div>
+        <div id="accOrders"></div>
+      </div>
+
+      <style>
+        .acc-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+        .acc-avatar{width:60px;height:60px;border-radius:50%;background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:700;overflow:hidden;flex:none}
+        .acc-avatar img{width:100%;height:100%;object-fit:cover}
+        .acc-who{display:flex;flex-direction:column;gap:2px;min-width:0}
+        .acc-who strong{font-size:1.1rem}
+        .acc-who span{overflow-wrap:anywhere}
+        .acc-section{margin-top:16px}
+        .acc-section h2{font-size:1.1rem;margin:0 0 10px}
+        .acc-section .form-grid{margin:12px 0}
+        .acc-ok{color:var(--green);font-weight:600;margin:6px 0}
+        .acc-orders-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+        .acc-order{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--border);color:inherit;text-decoration:none}
+        .acc-order:first-child{border-top:0}
+        .profile-btn{display:inline-flex;align-items:center;justify-content:center;overflow:hidden;border-radius:50%}
+        .profile-btn img{width:30px;height:30px;border-radius:50%;object-fit:cover;display:block}
+        .profile-btn .pb-letter{width:30px;height:30px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.95rem}
+        .acc-review{padding:10px 0;border-top:1px solid var(--border)}
+        .acc-review:first-child{border-top:0}
+        .acc-review .stars span{color:#f5b301}.acc-review .stars span.off{color:var(--border)}
+        .acc-review .acc-rv-photos{display:flex;gap:6px;margin-top:6px}
+        .acc-review .acc-rv-photos img{width:56px;height:56px;object-fit:cover;border-radius:8px}
+      </style>
+    </section>
+
+    <!-- ============ A4-7: إتمام الطلب ============ -->
+    <section class="page" id="page-checkout" hidden>
+      <div class="page-head"><h1 data-i18n="checkout">Checkout</h1></div>
+
+      <div class="steps">
+        <div class="step active" id="stepDot1"><b>1</b><span data-i18n="stepShipping">Shipping Info</span></div>
+        <div class="step-line"></div>
+        <div class="step" id="stepDot2"><b>2</b><span data-i18n="stepReview">Review &amp; Payment</span></div>
+      </div>
+
+      <div class="checkout-layout">
+        <div class="checkout-main">
+
+          <!-- الخطوة 1: معلومات الشحن (توصيل فقط — الاستلام من المحل اتشال) -->
+          <form class="card" id="shippingForm" novalidate>
+            <h3 data-i18n="shippingAddress">Shipping Address</h3>
+            <div class="form-grid">
+              <label class="field full"><span><span data-i18n="fullName">Full Name</span> <b class="req">*</b></span><input type="text" id="shName" required></label>
+              <label class="field"><span><span data-i18n="governorate">Governorate</span> <b class="req">*</b></span><select id="shGov" required></select></label>
+              <label class="field"><span><span data-i18n="area">Area</span> <b class="req">*</b></span><input type="text" id="shArea" required></label>
+              <label class="field full"><span><span data-i18n="street">Street</span> <b class="req">*</b></span><input type="text" id="shStreet" required></label>
+              <label class="field"><span><span data-i18n="district">District</span> <small>(اختياري)</small></span><input type="text" id="shDistrict"></label>
+              <label class="field"><span><span data-i18n="building">Building</span> <small>(اختياري)</small></span><input type="text" id="shBuilding"></label>
+              <label class="field"><span><span data-i18n="floor">Floor</span> <small>(اختياري)</small></span><input type="text" id="shFloor"></label>
+              <label class="field"><span><span data-i18n="apartment">Apartment</span> <small>(اختياري)</small></span><input type="text" id="shApt"></label>
+              <label class="field"><span data-i18n="country">Country</span><input type="text" id="shCountry" value="Egypt" readonly></label>
+
+              <!-- سعر الشحن الحالي (بيتغير حسب المحافظة) + الملحوظة -->
+              <div class="field full">
+                <div class="pay-instr" id="currentShippingNotice" style="margin: 0;">
+                  سعر الشحن الحالي: <strong id="currentShippingPrice">يُحدَّد حسب المحافظة / المندوب</strong>
+                  <br>
+                  <small class="muted">ملاحظة مهمة: أسعار الشحن قد تزيد بزيادة حجم المنتج.</small>
+                </div>
+              </div>
+            </div>
+
+            <h3 data-i18n="contactInfo">Contact Information</h3>
+            <div class="form-grid">
+              <label class="field"><span>رقم الهاتف الأول للتواصل <b class="req">*</b></span>
+                <input type="tel" id="shPhone" required inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"></label>
+              <label class="field"><span>رقم الواتساب الثاني <b class="req">*</b></span>
+                <input type="tel" id="shPhone2" required inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"></label>
+            </div>
+
+            <div class="form-grid">
+              <label class="field full"><span data-ar="ملاحظة" data-en="Note">ملاحظة</span>
+                <textarea id="orderNotes" class="note-input" rows="2" maxlength="300"></textarea></label>
+            </div>
+
+            <p class="form-error" id="shError" hidden></p>
+            <button type="submit" class="btn btn-primary btn-block" data-i18n="continueToPayment">Continue to payment</button>
+          </form>
+
+          <!-- الخطوة 2: مراجعة الطلب والدفع -->
+          <div id="reviewStep" hidden>
+            <button type="button" class="btn btn-outline btn-sm" id="backToShipping" data-i18n="backToShipping">Back to Shipping Info</button>
+
+            <div class="card">
+              <h3 data-i18n="paymentMethod">Payment Method</h3>
+              <div class="radio-group">
+                <label class="radio-card"><input type="radio" name="payMethod" value="instapay" checked><span>Instapay (انستا باي)</span></label>
+                <label class="radio-card"><input type="radio" name="payMethod" value="etisalat"><span>Etisalat Cash (اتصالات كاش)</span></label>
+              </div>
+              <div class="pay-instr" id="payInstr"></div>
+
+              <!-- بيانات إثبات التحويل -->
+              <div class="transfer-proof">
+                <label class="field">
+                  <span>رقم المحفظة / الحساب المحوَّل منه <span class="req">*</span></span>
+                  <input type="tel" id="senderWallet" name="senderWallet" placeholder="01xxxxxxxxx" required dir="ltr">
+                </label>
+
+                <label class="field">
+                  <span>صور إثبات التحويل (Screenshot) <span class="req">*</span></span>
+                  <input type="file" id="transferScreenshot" name="transferScreenshot" accept="image/*" multiple>
+                  <small class="muted">ارفعي صورة واضحة لعملية التحويل — تقدري تضيفي لحد 5 صور</small>
+                </label>
+              </div>
+
+              <p class="muted small" data-i18n="payPolicyNote"></p>
+            </div>
+
+            <!-- خانات الموافقة والتنبيهات -->
+            <div class="card checkout-consents" style="font-weight: 700; line-height: 1.8;">
+
+              <label class="check">
+                <input type="checkbox" class="consent-check" id="agreeFaq" required>
+                <span>
+                  <strong>أوافق على الأسئلة الشائعة</strong>
+                  <a href="#/page/faqs" data-link style="margin-right: 8px; text-decoration: underline;">قراءة الأسئلة الشائعة</a>
+                </span>
+              </label>
+
+              <label class="check">
+                <input type="checkbox" class="consent-check" id="agreeAllTerms" required>
+                <span><strong>أوافق على جميع الشروط والأحكام</strong></span>
+              </label>
+
+              <label class="check">
+                <input type="checkbox" class="consent-check" id="agreePrivacy" required>
+                <span>
+                  <strong>أوافق على</strong>
+                  <a href="#/page/privacy" data-link>سياسة الخصوصية</a>
+                </span>
+              </label>
+
+              <label class="check">
+                <input type="checkbox" class="consent-check" id="agreeService" required>
+                <span>
+                  <strong>أوافق على</strong>
+                  <a href="#/page/terms" data-link>سياسة الخدمة</a>
+                </span>
+              </label>
+
+              <label class="check">
+                <input type="checkbox" class="consent-check" id="agreeRefundCancel" required>
+                <span>
+                  <strong>أوافق على</strong>
+                  <a href="#/page/refund" data-link>سياسة إلغاء الطلب والاسترجاع والاستبدال</a>
+                </span>
+              </label>
+
+              <label class="check">
+                <input type="checkbox" class="consent-check" id="agreeShipping" required>
+                <span>
+                  <strong>أوافق على</strong>
+                  <a href="#/page/shipping" data-link>سياسة الشحن</a>
+                </span>
+              </label>
+
+              <div class="checkout-alert-box" style="margin: 16px 0; padding: 14px; border-radius: 10px; border: 1.5px solid currentColor;">
+                <p style="margin: 0 0 8px 0;"><strong>يرجى التأكد من الطلب والمنتج وجميع التفاصيل الموضحة بالموقع قبل الإرسال، لضمان سرعة الرد ومتابعة أفضل.</strong></p>
+                <p style="margin: 0 0 8px 0;"><strong>يُمنع منعاً باتاً إلغاء الأوردر بعد التأكيد، وتأكيد الطلب يتم فقط بعد دفع ثمن الأوردر، ولا يتم أخذ أي رسالة على محمل الجد بدون تأكيد الدفع.</strong></p>
+                <p style="margin: 0;"><strong>في حال وجود أي مشكلة أو استفسار، يُرجى التواصل على رقم الواتساب فقط: 01500064285.</strong></p>
+              </div>
+
+              <label class="check">
+                <input type="checkbox" class="consent-check" id="agreeTransferReceipt" required>
+                <span>
+                  <strong>يرجى الاحتفاظ بإيصال أو لقطة شاشة (Screenshot) لتحويل المبلغ وإرسالها عند المتابعة، وتأكيد الرقم الذي تم التحويل منه (رقم المحفظة المحوَّل منها)، مع التأكد من كتابة رقم الهاتف والعنوان بدقة لتفادي تأخير التسليم أو ضياع محاولات التواصل.</strong>
+                </span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- ملخص الطلب: صورة + اسم + درجة + كمية + سعر، وكود خصم اختياري -->
+        <aside class="card checkout-summary">
+          <h3 data-i18n="orderSummary">Order Summary</h3>
+          <div id="sumItems" class="sum-items"></div>
+          <div class="promo-row">
+            <input type="text" id="promoInput" placeholder="كود الخصم (اختياري)" dir="ltr" autocomplete="off">
+            <button type="button" class="btn btn-outline btn-sm" id="promoApply">تطبيق</button>
+          </div>
+          <div class="sum-row"><span data-i18n="subtotal">Subtotal</span><strong id="sumSubtotal">0</strong></div>
+          <div class="sum-row" id="sumDiscRow" hidden><span>خصم</span><strong id="sumDisc">0</strong></div>
+          <div class="sum-row"><span data-i18n="shipping">Shipping</span><strong id="sumShipping">0</strong></div>
+          <div class="sum-row total"><span data-i18n="grandTotal">Total incl. shipping</span><strong id="sumTotal">0</strong></div>
+          <div class="sum-row" id="sumPayRow"><span data-i18n="payNow">To transfer now (order value only)</span><strong id="sumPayNow">0</strong></div>
+          <p class="form-error" id="payError" hidden></p>
+          <button type="button" class="btn btn-primary btn-block" id="payBtn" disabled>Confirm order</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ A4-8: بوابة الدفع القديمة (غير مستخدمة حاليًا) ============ -->
+    <section class="page" id="page-pay" hidden>
+      <div class="pay-card card">
+        <div class="pay-head">
+          <strong id="payMerchant">Leyla Store</strong>
+          <div class="pay-amount" id="payAmount">0 EGP</div>
+          <div class="secure">🔒 <span data-i18n="securePay">Secure payment</span></div>
+          <button class="link-pink small" id="payDetailsBtn" data-i18n="viewOrderDetails">View order details</button>
+          <div id="payDetails" class="muted" hidden></div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab active" data-paytab="card" data-i18n="card">Card</button>
+          <button class="tab" data-paytab="wallet" data-i18n="wallet">Wallet</button>
+        </div>
+
+        <form id="payCardForm" novalidate>
+          <label class="field"><span data-i18n="cardNumber">Card number</span><input type="text" id="cardNum" inputmode="numeric" maxlength="19" placeholder="0000 0000 0000 0000"></label>
+          <div class="form-grid">
+            <label class="field"><span data-i18n="expiry">MM / YY</span><input type="text" id="cardExp" inputmode="numeric" maxlength="5" placeholder="MM/YY"></label>
+            <label class="field"><span>CVV</span><input type="password" id="cardCvv" inputmode="numeric" maxlength="4" placeholder="•••"></label>
+          </div>
+          <label class="switch-row">
+            <span data-i18n="instantRefund">Enable instant refund</span>
+            <input type="checkbox" id="instantRefund">
+          </label>
+          <button type="submit" class="btn btn-primary btn-block" id="payCardBtn"></button>
+        </form>
+
+        <form id="payWalletForm" hidden novalidate>
+          <label class="field">
+            <span data-i18n="walletNumber">Wallet number</span>
+            <div class="phone-wrap"><span class="cc">+20</span><input type="tel" id="walletNum" inputmode="tel" placeholder="10XXXXXXXX"></div>
+          </label>
+          <p class="muted small" data-i18n="walletNetworks">Accepted: Vodafone Cash, WE Pay, Meezah, Orange Cash, Etisalat Cash</p>
+          <button type="submit" class="btn btn-primary btn-block" id="payWalletBtn"></button>
+        </form>
+
+        <div class="powered">Powered by Paymob</div>
+      </div>
+    </section>
+
+    <!-- ============ A4-9: صفحة الشكر بعد إتمام الطلب ============ -->
+    <section class="page" id="page-thanks" hidden>
+      <div class="empty-state">
+        <div class="empty-icon">💕</div>
+        <h1 data-i18n="thanksTitle">Thank you for your order!</h1>
+        <p><span data-i18n="orderNumber">Order number</span>: <b id="thanksOrderNo">#</b></p>
+        <p class="muted" data-i18n="thanksText">Please send your transfer screenshot on WhatsApp to confirm your order.</p>
+        <a href="#/orders" data-link class="btn btn-primary" data-i18n="myOrders">My Orders</a>
+        <a href="#/" data-link class="btn btn-outline" data-i18n="home">Home</a>
+      </div>
+    </section>
+
+    <!-- ============ A4-10: طلباتي ============ -->
+    <section class="page" id="page-orders" hidden>
+      <div class="page-head">
+        <h1><span data-i18n="myOrders">My Orders</span> <small id="ordersTotal">(0)</small></h1>
+      </div>
+
+      <div class="orders-toolbar">
+        <div class="search-field small">
+          <span>🔍</span>
+          <input type="text" id="orderSearch" placeholder="#ABCD123" autocomplete="off">
+        </div>
+        <button class="btn btn-outline btn-sm" id="orderFiltersBtn">⚙ <span data-i18n="filters">Filters</span></button>
+        <div class="view-toggle" id="ordersViewToggle">
+          <button class="icon-btn active" data-oview="large" aria-label="Large cards">▭</button>
+          <button class="icon-btn" data-oview="small" aria-label="Small cards">▦</button>
+          <button class="icon-btn" data-oview="table" aria-label="Table">☰</button>
+        </div>
+      </div>
+
+      <div id="ordersList" class="orders-list"></div>
+      <div class="empty-state" id="ordersEmpty" hidden>
+        <div class="empty-icon">📦</div>
+        <p data-i18n="noOrders">You have no orders yet</p>
+        <a href="#/shop" data-link class="btn btn-primary" data-i18n="shopNow">Shop Now</a>
+      </div>
+    </section>
+
+    <!-- ============ A4-11: صفحات المعلومات والسياسات ============ -->
+    <section class="page" id="page-info" hidden>
+      <div class="page-head"><h1 id="infoTitle"></h1></div>
+      <div class="card info-body" id="infoBody"></div>
+    </section>
+
+    <!-- ============ A4-12: 404 ============ -->
+    <section class="page" id="page-404" hidden>
+      <div class="empty-state">
+        <div class="empty-icon">🌸</div>
+        <h1>404</h1>
+        <a href="#/" data-link class="btn btn-primary" data-i18n="home">Home</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== A5-1: نافذة فلاتر المنتجات ===================== -->
+  <div class="drawer" id="filtersDrawer" aria-hidden="true">
+    <div class="drawer-head">
+      <h3 data-i18n="filters">Filters</h3>
+      <button class="icon-btn" data-close="filtersDrawer" aria-label="Close">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="filter-group">
+        <h4 data-i18n="sortBy">Sort by</h4>
+        <select id="fSort">
+          <option value="newest" data-i18n="sortNewest">Newest</option>
+          <option value="priceAsc" data-i18n="sortPriceAsc">Price: low to high</option>
+          <option value="priceDesc" data-i18n="sortPriceDesc">Price: high to low</option>
+          <option value="nameAsc" data-i18n="sortName">Name A-Z</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <h4 data-i18n="category">Category</h4>
+        <div id="fCategories" class="chips"></div>
+      </div>
+      <div class="filter-group">
+        <h4 data-i18n="priceRange">Price range</h4>
+        <div class="form-grid">
+          <input type="number" id="fMin" min="0" placeholder="Min">
+          <input type="number" id="fMax" min="0" placeholder="Max">
+        </div>
+      </div>
+      <div class="filter-group">
+        <label class="check"><input type="checkbox" id="fInStock"> <span data-i18n="inStockOnly">In stock only</span></label>
+        <label class="check"><input type="checkbox" id="fOnSale"> <span data-i18n="onSaleOnly">On sale only</span></label>
+        <label class="check"><input type="checkbox" id="fNewOnly"> <span data-i18n="newOnly">New arrivals only</span></label>
+      </div>
+    </div>
+    <div class="drawer-foot">
+      <button class="btn btn-outline" id="fReset" data-i18n="resetAll">Reset All</button>
+      <button class="btn btn-primary" id="fApply" data-i18n="applyFilters">Apply Filters</button>
+    </div>
+  </div>
+
+  <!-- ===================== A5-2: نافذة فلاتر الطلبات ===================== -->
+  <div class="drawer" id="orderFiltersDrawer" aria-hidden="true">
+    <div class="drawer-head">
+      <h3 data-i18n="orderFilters">Order Filters</h3>
+      <button class="icon-btn" data-close="orderFiltersDrawer" aria-label="Close">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="filter-group">
+        <h4>Sort Order</h4>
+        <select id="ofSort">
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <h4>Order Statuses</h4>
+        <div class="chips" id="ofStatuses">
+          <label class="chip-check"><input type="checkbox" value="cancelled"><span>Cancelled</span></label>
+          <label class="chip-check"><input type="checkbox" value="confirmed"><span>Confirmed</span></label>
+          <label class="chip-check"><input type="checkbox" value="delivered"><span>Delivered</span></label>
+          <label class="chip-check"><input type="checkbox" value="out_for_delivery"><span>Out for Delivery</span></label>
+          <label class="chip-check"><input type="checkbox" value="pending"><span>Pending</span></label>
+          <label class="chip-check"><input type="checkbox" value="processing"><span>Processing</span></label>
+          <label class="chip-check"><input type="checkbox" value="ready_for_pickup"><span>Ready for Pick Up</span></label>
+          <label class="chip-check"><input type="checkbox" value="refunded"><span>Refunded</span></label>
+          <label class="chip-check"><input type="checkbox" value="shipped"><span>Shipped</span></label>
+        </div>
+      </div>
+      <div class="filter-group">
+        <h4>Payment Statuses</h4>
+        <div class="chips" id="ofPayStatuses">
+          <label class="chip-check"><input type="checkbox" value="cancelled"><span>Cancelled</span></label>
+          <label class="chip-check"><input type="checkbox" value="completed"><span>Completed</span></label>
+          <label class="chip-check"><input type="checkbox" value="partial"><span>Deposit Paid</span></label>
+          <label class="chip-check"><input type="checkbox" value="pending"><span>Pending</span></label>
+          <label class="chip-check"><input type="checkbox" value="refunded"><span>Refunded</span></label>
+        </div>
+      </div>
+      <div class="filter-group">
+        <h4>Fulfillment</h4>
+        <select id="ofFulfill">
+          <option value="">All</option>
+          <option value="delivery">Delivery</option>
+          <option value="pickup">Pick up</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <h4>Creation Date &amp; Time Range</h4>
+        <label class="field"><span>From</span><input type="datetime-local" id="ofFrom"></label>
+        <div class="inline-btns"><button type="button" class="btn btn-outline btn-sm" id="ofStartDay">Start of Day</button></div>
+        <label class="field"><span>To</span><input type="datetime-local" id="ofTo"></label>
+        <div class="inline-btns"><button type="button" class="btn btn-outline btn-sm" id="ofEndDay">End of Day</button></div>
+      </div>
+      <div class="filter-group">
+        <h4>Location</h4>
+        <label class="field"><span>Governorate</span><select id="ofGov"></select></label>
+        <label class="field"><span>Area</span><input type="text" id="ofArea"></label>
+        <label class="field"><span>District</span><input type="text" id="ofDistrict"></label>
+      </div>
+    </div>
+    <div class="drawer-foot">
+      <button class="btn btn-outline" id="ofReset" data-i18n="resetAll">Reset All</button>
+      <button class="btn btn-primary" id="ofApply" data-i18n="applyFilters">Apply Filters</button>
+    </div>
+  </div>
+
+  <!-- ===================== A5-3: مودال اختيارات المنتج ===================== -->
+  <div class="modal" id="optionsModal" aria-hidden="true">
+    <div class="modal-box">
+      <button class="icon-btn modal-close" data-close="optionsModal" aria-label="Close">✕</button>
+      <h3 id="omTitle"></h3>
+      <div id="omPrice" class="price"></div>
+      <div id="omOptions" class="options"></div>
+      <div class="qty center">
+        <button type="button" id="omMinus">−</button>
+        <span id="omQty">1</span>
+        <button type="button" id="omPlus">+</button>
+      </div>
+      <button class="btn btn-primary btn-block" id="omAdd">ADD TO CART</button>
+    </div>
+  </div>
+
+  <!-- ===================== A6: الفوتر ===================== -->
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div>
+        <h4>COMPANY</h4>
+        <ul>
+          <li><a href="#/page/about" data-link>About Leyla Store</a></li>
+          <li><a href="#/page/linkhub" data-link>Link Hub</a></li>
+          <li><a href="#/page/contact" data-link>Contact Us</a></li>
+          <li><a href="#/page/faqs" data-link>FAQs</a></li>
+          <li><a href="#/page/posts" data-link>Posts</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>SUPPORT</h4>
+        <ul>
+          <li><a href="#/page/privacy" data-link>Privacy Policy</a></li>
+          <li><a href="#/page/terms" data-link>Terms of Service</a></li>
+          <li><a href="#/page/refund" data-link>Refund Policy</a></li>
+          <li><a href="#/page/shipping" data-link>Shipping Policy</a></li>
+          <li><a href="#/page/cancel" data-link>Cancel an Order</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 data-i18n="contactUs">Contact Us</h4>
+        <ul>
+          <li><a id="footWhatsapp" href="#" target="_blank" rel="noopener" dir="ltr">WhatsApp: 01500064285</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-brand">
+        <img src="logo.png" alt="Leyla Store" class="footer-logo">
+        <p class="muted" data-i18n="footerTag">Beauty. Care. Confidence you can feel.</p>
+        <div class="footer-controls">
+          <button class="theme-toggle" id="themeToggleFoot" aria-label="Toggle theme"><span class="knob"></span></button>
+          <div class="socials">
+            <a id="socTiktok" href="#" aria-label="TikTok" target="_blank" rel="noopener">TikTok</a>
+            <a id="socInsta" href="#" aria-label="Instagram" target="_blank" rel="noopener">Instagram</a>
+            <a id="socFb" href="#" aria-label="Facebook" target="_blank" rel="noopener">Facebook</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+     <div class="footer-bottom">
+  <p>Made with 💕 for every girl at Leyla Store</p>
+  <p>© <span id="year">2026</span> Leyla Store. Powered by <a href="https://m63012860-sys.github.io/Vexa/" target="_blank" rel="noopener noreferrer" class="vexa-highlight">Vexa</a>.</p>
+</div>
+
+<style>
+  .vexa-highlight {
+    color: #000000; /* لون أسود واضح */
+    font-weight: 700; /* خط عريض لتمييزه عما حوله */
+    text-decoration: underline; /* خط أسود تحت الكلمة */
+    text-underline-offset: 3px; /* مسافة بسيطة ومريحة بين الكلمة والخط */
+    background-color: transparent; /* إزالة الهايلايتر */
+    transition: color 0.2s ease; /* نعومة عند تغيير اللون */
+  }
+
+  .vexa-highlight:hover {
+    color: #d870b4; /* يتحول للون البينك المتناسق مع موقعك عند الوقوف عليه */
+  }
+</style>
+  </footer>
+</div>
+
+<!-- =====================================================================
+     =============== قسم B: لوحة إدارة المنتجات (للمالكة فقط) ============
+     ===================================================================== -->
+<div id="adminRoot" dir="rtl" hidden>
+  <header class="adm-header">
+    <img src="logo.png" alt="" class="adm-logo">
+    <h1>إدارة متجر Leyla Store</h1>
+    <button type="button" class="btn btn-outline btn-sm" id="accountBtn">⚙ الحساب</button>
+    <button type="button" class="btn btn-outline btn-sm" id="logoutBtn">خروج</button>
+  </header>
+
+  <main class="adm-main">
+    <!-- B1: شريط التنقل داخل لوحة التحكم -->
+    <div class="adm-nav" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+      <button type="button" class="btn btn-primary btn-sm" id="admTabProducts" data-adm-tab="products">المنتجات</button>
+      <button type="button" class="btn btn-outline btn-sm" id="admTabOrders" data-adm-tab="orders">الطلبات ومراحلها</button>
+      <button type="button" class="btn btn-outline btn-sm" id="admTabReviews" data-adm-tab="reviews">آراء العملاء</button>
+      <button type="button" class="btn btn-outline btn-sm" id="admTabPromos" data-adm-tab="promos">أكواد الخصم</button>
+    </div>
+
+    <!-- B2: قائمة المنتجات -->
+    <section id="listView">
+      <div class="adm-top">
+        <h2>المنتجات <small id="prodCount" class="muted"></small></h2>
+        <div class="adm-top-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="exportBtn">⬇ نسخة احتياطية</button>
+          <button type="button" class="btn btn-outline btn-sm" id="importBtn">⬆ استيراد</button>
+          <input type="file" id="importFile" accept=".json,application/json" hidden>
+          <button type="button" class="btn btn-primary" id="addBtn">+ إضافة منتج</button>
+        </div>
+      </div>
+
+      <div class="adm-toolbar">
+        <div class="search-field"><span>🔍</span>
+          <input type="text" id="fSearch" placeholder="ابحثي بالاسم (عربي/إنجليزي) أو كود SKU" autocomplete="off"></div>
+        <select id="fCat"></select>
+        <select id="fStock">
+          <option value="">كل الحالات</option>
+          <option value="in">In Stock (متوفر)</option>
+          <option value="out">SOLD OUT (نفد)</option>
+          <option value="hidden">مخفي</option>
+        </select>
+      </div>
+
+      <div class="ap-list" id="prodList"></div>
+    </section>
+
+    <!-- B3: فورم إضافة / تعديل منتج -->
+    <section id="formView" hidden>
+      <div class="adm-top"><h2 id="formTitle">إضافة منتج جديد</h2></div>
+
+      <form id="productForm" novalidate>
+        <div class="card f-sec">
+          <h3>1) البيانات الأساسية</h3>
+          <div class="form-grid">
+            <label class="field"><span>اسم المنتج (عربي)</span><input type="text" data-bind="nameAr"></label>
+            <label class="field"><span>Product name (English)</span><input type="text" data-bind="nameEn" dir="ltr"></label>
+            <label class="field"><span>وصف المنتج (عربي) — الخامة/المكونات وطريقة الاستخدام</span><textarea rows="4" data-bind="descAr"></textarea></label>
+            <label class="field"><span>Description (English)</span><textarea rows="4" data-bind="descEn" dir="ltr"></textarea></label>
+            <label class="field"><span>القسم الرئيسي</span><select data-bind="cat" id="catSel"></select></label>
+            <label class="field" id="subWrap" hidden><span>القسم الفرعي</span><select data-bind="sub" id="subSel"></select></label>
+          </div>
+          <p class="muted small" id="catHint" hidden>قسم "العروض" بيعرض تلقائيًا أي منتج عليه سعر بعد خصم. لو المنتج ليه قسم أصلي (زي مكياج) يفضّل تختاريه وهو هيظهر في العروض لوحده.</p>
+          <div class="field">
+            <span>كود المنتج (SKU)</span>
+            <div class="inline-row"><input type="text" data-bind="sku" id="skuInput" dir="ltr">
+            <button type="button" class="btn btn-outline" id="genSku">توليد تلقائي</button></div>
+          </div>
+        </div>
+
+       <div class="card f-sec">
+           <h3>2) صور المنتج <small class="muted" id="imgCount">0</small></h3>
+           <p class="muted small">الصورة الأولى هي الرئيسية. الصور المرفوعة بتتربّع تلقائيًا.</p>
+           <div class="img-list" id="imgList"></div>
+           <div class="inline-row" style="margin-top:12px">
+           <label class="btn btn-outline">📷 رفع من الجهاز
+           <input type="file" id="imgFiles" accept="image/*" multiple hidden></label>
+           <input type="text" id="imgUrl" placeholder="أو الصقي رابط صورة https://..." dir="ltr">
+           <button type="button" class="btn btn-outline" id="imgUrlAdd">إضافة الرابط</button>
+       </div>
+    </div>
+
+        <div class="card f-sec">
+          <h3>3) التسعير والأحجام</h3>
+          <div class="radio-group two">
+            <label class="radio-card"><input type="radio" name="ptype" value="simple"><span><b>منتج بحجم واحد</b><small>زر "إضافة إلى السلة" مباشرة</small></span></label>
+            <label class="radio-card"><input type="radio" name="ptype" value="sizes"><span><b>منتج بأحجام متعددة</b><small>زر "اختر الخيارات"</small></span></label>
+          </div>
+
+          <div id="simpleBox">
+            <div class="form-grid three">
+              <label class="field"><span>السعر الأساسي (جنيه)</span><input type="number" min="0" step="any" data-bind="price" inputmode="decimal"></label>
+              <label class="field"><span>السعر بعد الخصم (اختياري)</span><input type="number" min="0" step="any" data-bind="salePrice" inputmode="decimal"></label>
+              <label class="field"><span>الكمية المتاحة (سيبيها فاضية = بدون حد)</span><input type="number" min="0" step="1" data-bind="qty" inputmode="numeric"></label>
+            </div>
+            <label class="check"><input type="checkbox" data-bind="inStock"> <span>متوفر للبيع</span></label>
+            <p class="disc-preview" id="discPreview" hidden></p>
+          </div>
+
+          <div id="sizesBox" hidden>
+            <div id="sizesList"></div>
+            <button type="button" class="btn btn-outline btn-sm" id="addSize">+ إضافة حجم جديد</button>
+            <p class="muted small">لو كتبتي "السعر بعد الخصم" لأي حجم، الموقع هيشطب السعر القديم ويحسب نسبة الخصم لوحده.</p>
+          </div>
+        </div>
+
+        <div class="card f-sec">
+          <h3>4) الدرجات <small class="muted">(اختياري — اكتبي الرقم أو الاسم زي 103 أو Rose)</small></h3>
+          <div id="shadesList"></div>
+          <button type="button" class="btn btn-outline btn-sm" id="addShade">+ إضافة درجة جديدة</button>
+        </div>
+
+        <div class="card f-sec">
+          <h3>5) البادجات وإعدادات الظهور <small class="muted">(كلها اختيارية — المنتج بيظهر في قسمه حتى لو مش معلّمة)</small></h3>
+          <label class="check"><input type="checkbox" data-bind="isNew"> <span>بادج "جديد (NEW)" — يظهر أخضر وفي قسم "وصل حديثًا"</span></label>
+          <label class="check"><input type="checkbox" data-bind="best"> <span>الأكثر مبيعًا (Best Seller) — يظهر في قسم "الأكثر مبيعًا"</span></label>
+          <label class="check"><input type="checkbox" data-bind="hidden"> <span>إخفاء المنتج مؤقتًا من المتجر</span></label>
+        </div>
+
+        <p class="form-error" id="formError" hidden></p>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="saveBtn">حفظ ونشر المنتج</button>
+          <button type="button" class="btn btn-outline" id="cancelBtn">إلغاء والرجوع</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- B4: الطلبات والتحكم في مراحلها -->
+    <section id="admOrdersView" hidden>
+      <div class="adm-top">
+        <h2>الطلبات ومتابعة المراحل <small id="admOrdersCount" class="muted"></small></h2>
+      </div>
+      <div id="admOrdersList" class="orders-list"></div>
+    </section>
+
+    <!-- B5: آراء العملاء والحذف -->
+    <section id="admReviewsView" hidden>
+      <div class="adm-top">
+        <h2>آراء العملاء <small id="admReviewsCount" class="muted"></small></h2>
+      </div>
+      <div id="admReviewsList" class="reviews-admin-list"></div>
+    </section>
+
+    <!-- B5-2: أكواد الخصم (عامة / منتجات بالـ SKU / أقسام) -->
+    <section id="admPromosView" hidden>
+      <div class="adm-top">
+        <h2>أكواد الخصم <small id="admPromosCount" class="muted"></small></h2>
+        <div class="adm-top-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="promoCopyBtn">📋 نسخ الأكواد للموقع</button>
+        </div>
+      </div>
+      <p class="muted small">الأكواد دي بتتحفظ في متصفحك. عشان تشتغل لكل العملاء، اضغطي "نسخ الأكواد للموقع" والصقي الناتج مكان <b>const PROMO_CODES</b> في قسم 14 داخل script.js وارفعي الملف.</p>
+      <textarea id="promoExport" rows="8" readonly dir="ltr" hidden style="width:100%;margin:10px 0;font-family:monospace;"></textarea>
+
+      <form id="promoForm" class="card f-sec" novalidate>
+        <h3 id="promoFormTitle">إضافة كود خصم</h3>
+        <div class="form-grid">
+          <label class="field"><span>الكود (حروف إنجليزي وأرقام) <b class="req">*</b></span><input type="text" id="promoCode" dir="ltr" autocomplete="off" placeholder="LEYLA50"></label>
+          <label class="field"><span>نوع الخصم</span>
+            <select id="promoType"><option value="fixed">مبلغ ثابت (جنيه)</option><option value="percent">نسبة مئوية (%)</option></select></label>
+          <label class="field"><span>قيمة الخصم <b class="req">*</b></span><input type="number" id="promoValue" min="0" step="any" inputmode="decimal"></label>
+          <label class="field"><span>ينطبق على</span>
+            <select id="promoScope">
+              <option value="all">كل الموقع</option>
+              <option value="products">منتجات معينة (بالـ SKU)</option>
+              <option value="categories">قسم أو أكتر</option>
+            </select></label>
+          <label class="field"><span>أقل قيمة للأوردر (اختياري)</span><input type="number" id="promoMin" min="0" step="any" inputmode="decimal"></label>
+          <label class="field"><span>أقصى خصم بالجنيه (اختياري)</span><input type="number" id="promoMax" min="0" step="any" inputmode="decimal"></label>
+        </div>
+        <label class="field" id="promoSkusWrap" hidden><span>أكواد المنتجات (SKU) — افصلي بينهم بفاصلة أو مسافة</span>
+          <textarea id="promoSkus" rows="2" dir="ltr" placeholder="LY-1001, LY-1002"></textarea></label>
+        <div class="field" id="promoCatsWrap" hidden><span>اختاري الأقسام</span><div class="chips" id="promoCats"></div></div>
+        <label class="check"><input type="checkbox" id="promoActive" checked> <span>الكود شغال</span></label>
+        <p class="form-error" id="promoError" hidden></p>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="promoSave">حفظ الكود</button>
+          <button type="button" class="btn btn-outline" id="promoCancel">مسح / إلغاء التعديل</button>
+        </div>
+      </form>
+
+      <div id="admPromosList"></div>
+    </section>
+  </main>
+
+  <!-- B6: نافذة تأكيد -->
+  <div class="modal" id="confirmModal">
+    <div class="modal-box">
+      <p id="cfMsg" style="margin:10px 0 18px;font-weight:600"></p>
+      <div class="form-actions">
+        <button type="button" class="btn btn-primary" id="cfOk">تأكيد</button>
+        <button type="button" class="btn btn-outline" id="cfNo">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- B7: نافذة الحساب (تغيير الإيميل والباسورد) -->
+  <div class="modal" id="accModal">
+    <form class="modal-box" id="accForm" novalidate>
+      <h3 style="margin-bottom:14px">بيانات الدخول</h3>
+      <div class="acc-current">الإيميل الحالي: <b id="accCurEmail" dir="ltr"></b></div>
+      <label class="field"><span>كلمة المرور الحالية <b class="req">*</b></span>
+        <input type="password" id="accCurPass" autocomplete="current-password"></label>
+      <hr class="sep">
+      <label class="field"><span>إيميل جديد <small>(اتركيه فاضي لو مش عايزة تغيّريه)</small></span>
+        <input type="email" id="accNewEmail" autocomplete="off" dir="ltr"></label>
+      <label class="field"><span>كلمة مرور جديدة <small>(اتركيها فاضية لو مش عايزة تغيّريها)</small></span>
+        <input type="password" id="accNewPass" autocomplete="new-password"></label>
+      <label class="field"><span>تأكيد كلمة المرور الجديدة</span>
+        <input type="password" id="accNewPass2" autocomplete="new-password"></label>
+      <p class="form-error" id="accError" hidden></p>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">حفظ التغييرات</button>
+        <button type="button" class="btn btn-outline" id="accCancel">إغلاق</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- =====================================================================
+     قسم C: رسالة تنبيه + ملف الجافاسكربت
+     ===================================================================== -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="script.js?v=51"></script>
+</body>
+</html>
